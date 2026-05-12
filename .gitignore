@@ -1,0 +1,23 @@
+# 依赖
+node_modules/
+package-lock.json
+
+# 数据文件（可选：如果想在云端也持久化数据，可以注释掉）
+# data.json
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# WorkBuddy
+.workbuddy/

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>危化品企业管理系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <div class="header-left">
+                <h1>🏭 危化品企业管理系统</h1>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-primary" onclick="showViewManager()">📋 视图管理</button>
+                <button class="btn btn-secondary" onclick="showFieldConfig()">⚙️ 字段配置</button>
+                <button class="btn btn-secondary" onclick="showFilterConfig()">🔍 筛选配置</button>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="输入企业名称或信用代码" oninput="showSearchSuggestions()" onblur="hideSuggestionsDelayed()">
+                    <button class="btn btn-primary btn-small" onclick="executeSearch()">查询</button>
+                    <button class="btn btn-small" onclick="clearSearch()">清除</button>
+                    <div class="search-suggestions" id="searchSuggestions"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- 筛选栏 -->
+            <div class="filter-bar" id="filterBar">
+                <div class="filter-header">
+                    <h3>🔍 筛选条件</h3>
+                    <button class="btn btn-small" onclick="resetFilters()">重置</button>
+                </div>
+                <div class="filter-content" id="filterContent">
+                    <!-- 动态生成的筛选条件 -->
+                </div>
+            </div>
+
+            <!-- 企业列表 -->
+            <div class="enterprise-list">
+                <div class="list-header">
+                    <div class="list-title">
+                        <h3>企业列表</h3>
+                        <span class="badge" id="enterpriseCount">0 家企业</span>
+                    </div>
+                    <div class="list-actions">
+                        <button class="btn btn-small" onclick="exportData()">📊 导出</button>
+                        <button class="btn btn-primary btn-small" onclick="addEnterprise()">+ 新增企业</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="enterpriseTable">
+                        <thead id="tableHeader">
+                            <!-- 动态生成表头 -->
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- 动态生成表格内容 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="pagination">
+                    <!-- 分页控件 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 字段配置模态框 -->
+    <div class="modal" id="fieldConfigModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>⚙️ 字段配置</h2>
+                <span class="close" onclick="closeModal('fieldConfigModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="field-config-container">
+                    <div class="field-pool">
+                        <h3>字段池</h3>
+                        <div class="field-category" id="basicFields">
+                            <h4>📋 基础信息</h4>
+                            <div class="field-list" id="basicFieldList"></div>
+                        </div>
+                        <div class="field-category" id="hazardFields">
+                            <h4>⚠️ 危化品信息</h4>
+                            <div class="field-list" id="hazardFieldList"></div>
+                        </div>
+                        <div class="field-category" id="qualificationFields">
+                            <h4>📜 资质信息</h4>
+                            <div class="field-list" id="qualificationFieldList"></div>
+                        </div>
+                        <div class="field-category" id="personnelFields">
+                            <h4>👥 人员信息</h4>
+                            <div class="field-list" id="personnelFieldList"></div>
+                        </div>
+                    </div>
+                    <div class="field-config-panel">
+                        <h3>已启用字段</h3>
+                        <div class="enabled-fields" id="enabledFields">
+                            <!-- 已启用的字段 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 筛选配置模态框 -->
+    <div class="modal" id="filterConfigModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔍 筛选配置</h2>
+                <span class="close" onclick="closeModal('filterConfigModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="filter-config-container">
+                    <p>筛选条件会自动根据字段配置生成，无需手动配置。</p>
+                    <p>当前可用的筛选维度：</p>
+                    <ul id="availableFilters">
+                        <!-- 动态生成 -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 视图管理模态框 -->
+    <div class="modal" id="viewManagerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📋 视图管理</h2>
+                <span class="close" onclick="closeModal('viewManagerModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="view-manager-container">
+                    <div class="view-list" id="viewList">
+                        <!-- 视图列表 -->
+                    </div>
+                    <button class="btn btn-primary" onclick="createNewView()">+ 创建新视图</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增企业模态框 -->
+    <div class="modal" id="addEnterpriseModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>➕ 新增企业</h2>
+                <span class="close" onclick="closeModal('addEnterpriseModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addEnterpriseForm" onsubmit="submitEnterprise(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>企业名称 *</label>
+                            <input type="text" name="name" required placeholder="请输入企业名称">
+                        </div>
+                        <div class="form-group">
+                            <label>统一社会信用代码 *</label>
+                            <input type="text" name="code" required placeholder="请输入信用代码">
+                        </div>
+                        <div class="form-group">
+                            <label>企业类型 *</label>
+                            <select name="type" required>
+                                <option value="">请选择</option>
+                                <option value="生产企业">生产企业</option>
+                                <option value="储存企业">储存企业</option>
+                                <option value="运输企业">运输企业</option>
+                                <option value="经营企业">经营企业</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>企业等级 *</label>
+                            <select name="level" required>
+                                <option value="">请选择</option>
+                                <option value="A类">A类</option>
+                                <option value="B类">B类</option>
+                                <option value="C类">C类</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>行政区划 *</label>
+                            <input type="text" name="region" required placeholder="请输入行政区划">
+                        </div>
+                        <div class="form-group">
+                            <label>详细地址</label>
+                            <input type="text" name="address" placeholder="请输入详细地址">
+                        </div>
+                        <div class="form-group">
+                            <label>法定代表人</label>
+                            <input type="text" name="legalPerson" placeholder="请输入法定代表人">
+                        </div>
+                        <div class="form-group">
+                            <label>联系电话</label>
+                            <input type="text" name="phone" placeholder="请输入联系电话">
+                        </div>
+                        <div class="form-group">
+                            <label>重大危险源等级 *</label>
+                            <select name="hazardLevel" required>
+                                <option value="">请选择</option>
+                                <option value="一级">一级</option>
+                                <option value="二级">二级</option>
+                                <option value="三级">三级</option>
+                                <option value="四级">四级</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>危化品类型</label>
+                            <input type="text" name="hazardType" placeholder="请输入危化品类型">
+                        </div>
+                        <div class="form-group">
+                            <label>储存能力 (吨)</label>
+                            <input type="number" name="storageCapacity" placeholder="请输入储存能力">
+                        </div>
+                        <div class="form-group">
+                            <label>危化品数量</label>
+                            <input type="number" name="hazardCount" placeholder="请输入危化品数量">
+                        </div>
+                        <div class="form-group">
+                            <label>许可证编号 *</label>
+                            <input type="text" name="licenseNo" required placeholder="请输入许可证编号">
+                        </div>
+                        <div class="form-group">
+                            <label>许可证有效期 *</label>
+                            <input type="date" name="licenseExpire" required>
+                        </div>
+                        <div class="form-group">
+                            <label>许可证状态</label>
+                            <select name="licenseStatus">
+                                <option value="有效">有效</option>
+                                <option value="即将过期">即将过期</option>
+                                <option value="已过期">已过期</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>安全负责人</label>
+                            <input type="text" name="safetyOfficer" placeholder="请输入安全负责人">
+                        </div>
+                        <div class="form-group">
+                            <label>员工数量</label>
+                            <input type="number" name="employeeCount" placeholder="请输入员工数量">
+                        </div>
+                        <div class="form-group">
+                            <label>持证人数</label>
+                            <input type="number" name="certifiedCount" placeholder="请输入持证人数">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('addEnterpriseModal')">取消</button>
+                        <button type="submit" class="btn btn-primary">提交</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js" charset="UTF-8"></script>
+</body>
+</html>

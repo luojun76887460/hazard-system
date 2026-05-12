@@ -1,0 +1,66 @@
+{
+  "default": {
+    "name": "默认视图",
+    "type": "public",
+    "fields": [
+      "name",
+      "type",
+      "level",
+      "hazardLevel",
+      "licenseExpire",
+      "status"
+    ],
+    "filters": {},
+    "sortBy": "name",
+    "sortOrder": "asc"
+  },
+  "view_1778512304612": {
+    "name": "危化企业视图",
+    "type": "private",
+    "fields": [
+      "status",
+      "address",
+      "legalPerson",
+      "phone"
+    ],
+    "filters": {
+      "type": "生产企业"
+    },
+    "sortBy": "name",
+    "sortOrder": "asc"
+  },
+  "view_1778512343151": {
+    "name": "2222",
+    "type": "private",
+    "fields": [
+      "name",
+      "level",
+      "licenseExpire",
+      "status",
+      "type",
+      "level",
+      "name",
+      "address",
+      "legalPerson",
+      "phone",
+      "hazardLevel",
+      "hazardType",
+      "storageCapacity",
+      "address"
+    ],
+    "filters": {},
+    "sortBy": "name",
+    "sortOrder": "asc"
+  },
+  "view_1778513977466": {
+    "name": "111",
+    "type": "private",
+    "fields": [
+      "licenseExpire",
+      "status"
+    ],
+    "filters": {},
+    "sortBy": "name",
+    "sortOrder": "asc"
+  }
+}
